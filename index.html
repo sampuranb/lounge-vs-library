@@ -1,0 +1,1564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lounge vs Library · Students’ preferred spaces at DIDI</title>
+<meta name="description" content="A survey of 13 DIDI students: where they talk, where they focus, and why the library is rarely the answer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+/* =========================================================
+   Lounge vs Library — visual system
+   Colour has one job each:
+     lounge  = red      library = yellow   (the two rooms, everywhere)
+     white   = "to focus", the selected step, focus rings
+     sand    = "for a break", other places
+   Type: Playfair Display for headlines, DM Sans for everything else.
+   Spacing: 8px scale. Grid: 12 / 8 / 4 columns.
+   Motion: one easing, one duration (0.6s) for every change.
+   ========================================================= */
+:root{
+  --ink:#0E0B0A;--surf:#17130F;--surf2:#211B16;
+  --white:#FBF6EE;--paper:#EFE5D3;--beige:#D6C7AC;
+  --rule:#4A3F36;--hair:#2C251F;
+  --lounge:#E5573F;     /* 5.3:1 on ink */
+  --library:#F2C14E;    /* 11.6:1 on ink */
+  --sand:#B39A76;       /* 7.0:1 on ink */
+  --sd:#7E6A52;--d:#B39A76;--a:#E8DCC6;--sa:#FFFFFF;
+  --serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;--s8:128px;
+  --cols:12;--gut:24px;--margin:48px;--max:1200px;--lab:150px;
+  --ease:cubic-bezier(.65,0,.35,1);--t:.6s;
+}
+@media (max-width:1023px){:root{--cols:8;--margin:40px}}
+@media (max-width:639px){:root{--cols:4;--gut:16px;--margin:20px;--lab:96px}}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:var(--ink);color:var(--paper);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:500}
+p{margin:0}
+button{font:inherit;color:inherit}
+a{color:var(--white);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--white);outline-offset:3px;border-radius:3px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:fixed;left:16px;top:-60px;z-index:90;background:var(--white);color:var(--ink);padding:8px 14px;border-radius:6px;font-weight:600;text-decoration:none}
+.skip:focus{top:12px}
+.ph{color:var(--beige);border-bottom:1px dashed var(--beige)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* ---------- grid ---------- */
+.wrap{width:min(var(--max),calc(100% - 2 * var(--margin)));margin:0 auto;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--gut)}
+.wrap>*{grid-column:1/-1;min-width:0}
+section{position:relative}
+section+section{border-top:1px solid var(--rule)}
+
+/* data panel: text 1–4 · column 5 empty · chart 6–12.
+   The chart is pinned (sticky) while the numbered steps scroll past it. */
+.panel{padding:var(--s7) 0 0}
+.panel .wrap{align-items:start;row-gap:0}
+.panel .head{grid-row:1}
+.panel .steps{grid-row:2;list-style:none;margin:0;padding:var(--s6) 0 0;position:relative;z-index:2}
+@media (min-width:1024px){
+  .panel .head,.panel .steps{grid-column:1/5}
+  .panel .fig{grid-column:6/13;grid-row:1/3;position:sticky;top:calc(60px + 6vh)}
+  .read{grid-column:1/10}
+}
+
+/* arrival */
+.js section:not(.seen) .wrap>*{opacity:0;transform:translateY(16px)}
+.js section .wrap>*{transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.js section .wrap>*:nth-child(2){transition-delay:.12s}
+
+/* ---------- type ---------- */
+.kicker{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--beige);margin-bottom:var(--s2)}
+.kicker b{color:var(--white);font-weight:600;margin-right:8px}
+h2{font-family:var(--serif);font-size:clamp(30px,3.1vw,44px);line-height:1.12;letter-spacing:-.01em;color:var(--white);text-wrap:balance}
+.l{color:var(--lounge)}.b{color:var(--library)}
+
+/* ---------- masthead ---------- */
+.mast{position:sticky;top:0;z-index:60;background:rgba(14,11,10,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.mast .in{width:min(var(--max),calc(100% - 2 * var(--margin)));margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
+.logo{font:600 16px var(--sans);letter-spacing:.02em;color:var(--white);text-decoration:none;white-space:nowrap}
+.mast nav{display:flex;gap:var(--s3);font-size:14px}
+.mast nav a{color:var(--beige);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent;transition:color var(--t) var(--ease),border-color var(--t) var(--ease)}
+.mast nav a:hover{color:var(--white)}
+.mast nav a.cur{color:var(--white);border-color:var(--white)}
+@media (max-width:959px){.mast nav a:not(.keep){display:none}}
+#prog{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--white);transform-origin:0 0;transform:scaleX(0)}
+
+/* ---------- hero + question ---------- */
+.hero{padding:var(--s8) 0 var(--s7)}
+@media (min-width:1024px){.hero .title{grid-column:1/9}}
+h1{font-family:var(--serif);font-size:clamp(44px,5.2vw,76px);line-height:1.04;letter-spacing:-.02em;color:var(--white)}
+.deck{font-size:clamp(18px,1.5vw,21px);line-height:1.6;color:var(--beige);max-width:50ch;margin-top:var(--s3)}
+.byline{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--beige);margin-top:var(--s3)}
+.cue{display:inline-flex;align-items:center;gap:12px;font-size:14px;color:var(--white);text-decoration:none;margin-top:var(--s5);padding:10px 18px 10px 14px;border:1px solid var(--rule);border-radius:999px;transition:border-color var(--t) var(--ease)}
+.cue:hover{border-color:var(--white)}
+.how{font-size:15px;line-height:1.5;color:var(--paper);margin-top:var(--s4);max-width:62ch;display:grid;gap:10px}
+.how-i{display:inline-block;min-width:68px;text-align:center;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--paper);border-radius:4px;padding:1px 8px;margin-right:8px}
+.cue i{display:block;width:1px;height:16px;background:var(--white);animation:cue 2.4s var(--ease) infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.slide{min-height:calc(100vh - 60px);display:flex;align-items:center;padding:var(--s7) 0}
+.slide .wrap{row-gap:var(--s6)}
+.q{font-family:var(--serif);font-size:clamp(56px,9vw,136px);line-height:.95;letter-spacing:-.03em;color:var(--white)}
+.q span{display:inline-block;transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.js .slide:not(.seen) .q span{opacity:0;transform:translateY(24px)}
+.q span:nth-child(2){transition-delay:.2s}.q span:nth-child(3){transition-delay:.4s}
+.q .b{font-style:italic}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gut)}
+.stat{border-top:3px solid var(--c);padding-top:var(--s2)}
+.stat b{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(40px,4.2vw,60px);line-height:1;color:var(--white)}
+.stat b small{font:500 .3em var(--sans);color:var(--beige);margin-left:4px}
+.stat span{display:block;font-size:15px;color:var(--paper);margin-top:10px;max-width:26ch}
+@media (max-width:639px){.stats{grid-template-columns:1fr;row-gap:var(--s4)}}
+
+/* ---------- steps: scroll to change the chart ---------- */
+.step{margin:0 0 55vh;padding:6px 0 6px var(--s3);border-left:2px solid var(--rule);opacity:.35;transition:opacity var(--t) var(--ease),border-color var(--t) var(--ease)}
+.step:last-child{margin-bottom:40vh}
+.step.on{opacity:1;border-left-color:var(--white)}
+.step-n{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--beige);margin-bottom:10px}
+.step-n b{color:var(--white);font-weight:600}
+.cap{font-size:21px;line-height:1.5;color:var(--paper);max-width:32ch}
+.cap b{color:var(--white);font-weight:600}
+/* step dots in the chart frame: show where you are, not clickable */
+.fig-dots{position:absolute;top:var(--s3);right:0;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--beige)}
+.fig-dots i{width:18px;height:3px;border-radius:2px;background:var(--rule);transition:background var(--t) var(--ease)}
+.fig-dots i.on{background:var(--white)}
+.fig-dots span{margin-left:6px;white-space:nowrap}
+.fig-t{padding-right:150px}
+@media (max-width:1023px){
+  .panel{padding-top:var(--s6)}
+  .panel .head{margin-bottom:var(--s4)}
+  /* chart pinned under the masthead; step cards scroll up over it */
+  .panel .fig{grid-row:2;position:sticky;top:68px;z-index:1;background:var(--ink);padding-bottom:var(--s2)}
+  .panel .steps{grid-row:2;padding-top:95vh;pointer-events:none}
+  .step{pointer-events:auto;margin-bottom:85vh;opacity:1;background:rgba(33,27,22,.96);border:1px solid var(--rule);border-left:3px solid var(--rule);border-radius:8px;padding:14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .step.on{border-left-color:var(--white)}
+  .step:last-child{margin-bottom:45vh}
+  .cap{font-size:17px;max-width:none}
+  .fig-dots span{display:none}
+  .fig-t{padding-right:80px}
+}
+
+/* ---------- figure frame ---------- */
+.fig{margin:0;position:relative;padding-top:var(--s3);border-top:1px solid var(--paper)}
+.fig-t{font:600 17px/1.35 var(--sans);color:var(--white)}
+.fig-s{font-size:13px;color:var(--beige);margin-top:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 6px;font-size:13px;color:var(--paper);margin-top:12px}
+.legend span{padding:3px 8px;border-radius:4px;cursor:default;transition:background var(--t) var(--ease)}
+.legend span[data-hs]:hover{background:rgba(251,246,238,.08)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+.fig-c{margin-top:var(--s3);position:relative}
+.fig-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{font-size:13px;color:var(--paper);background:none;border:1px solid var(--rule);border-radius:999px;padding:6px 13px;cursor:pointer;transition:border-color var(--t) var(--ease),color var(--t) var(--ease)}
+.pill:hover{border-color:var(--white);color:var(--white)}
+/* the only clickable controls in the story: solid, labelled, with a pointer */
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);background:var(--paper);border:1px solid var(--paper);border-radius:8px;padding:9px 16px;cursor:pointer;box-shadow:0 2px 0 var(--rule);transition:background var(--t) var(--ease),transform .15s var(--ease),box-shadow .15s var(--ease)}
+.btn span{font-size:16px;line-height:1}
+.btn:hover{background:var(--white)}
+.btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--rule)}
+.btn-ghost{background:transparent;color:var(--white);border-color:var(--beige);box-shadow:none}
+.btn-ghost:hover{background:rgba(251,246,238,.08)}
+.ctl-opt{width:100%;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--beige)}
+.ctl-lab{font-size:13px;color:var(--beige)}
+
+/* tooltip: same layout on every chart — title, count, margin */
+#tip{position:fixed;left:0;top:0;pointer-events:none;background:var(--white);color:var(--ink);font-size:13px;line-height:1.45;padding:8px 11px;border-radius:4px;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;z-index:85;max-width:min(300px,calc(100vw - 16px));box-shadow:0 8px 28px rgba(0,0,0,.4)}
+#tip b{font-weight:600}
+#tip small{display:block;color:#6A5A48;font-size:12px}
+#tip.on{opacity:1;transform:none}
+
+/* ---------- marks and the one hover rule ----------
+   Step emphasis dims rows (.dim). Hovering a row, cell or legend
+   item overrides it: the hovered item stays, everything else fades. */
+.mk{transition:width var(--t) var(--ease),height var(--t) var(--ease),opacity var(--t) var(--ease)}
+.c-l{background:var(--lounge)}.c-b{background:var(--library)}.c-s{background:var(--sand)}.c-w{background:var(--white)}
+[data-row]{transition:opacity var(--t) var(--ease)}
+.dim{opacity:.3}
+.hovering [data-row]{opacity:.3}
+.hovering [data-row].hot{opacity:1}
+.fig[data-hs="c-l"] .mk:not(.c-l),.fig[data-hs="c-b"] .mk:not(.c-b),.fig[data-hs="c-w"] .mk:not(.c-w),.fig[data-hs="c-s"] .mk:not(.c-s){opacity:.18}
+.val{font-size:13px;font-weight:600;color:var(--white);white-space:nowrap;transition:opacity var(--t) var(--ease)}
+.hide{opacity:0!important;pointer-events:none}
+
+/* butterfly */
+.bf-head,.bf-row,.bf-ax{display:grid;grid-template-columns:1fr 56px 1fr}
+.bf-head{font-size:13px;font-weight:600;margin-bottom:6px}
+.bf-head span:first-child{text-align:right;color:var(--lounge)}.bf-head span:nth-child(2){text-align:center;color:var(--beige);font-weight:500}.bf-head span:last-child{color:var(--library)}
+.bf-row{align-items:center;height:40px;cursor:default}
+@media (max-width:639px){.bf-row{height:32px}}
+.bf-side{display:flex;align-items:center;gap:8px;height:100%}
+.bf-side.left{flex-direction:row-reverse;border-right:1px solid var(--paper)}
+.bf-side.right{border-left:1px solid var(--paper)}
+.bf-side .mk{height:22px}
+.bf-side.left .mk{border-radius:3px 0 0 3px}.bf-side.right .mk{border-radius:0 3px 3px 0}
+.bf-lab{text-align:center;font-size:13px;color:var(--beige)}
+.bf-ax{margin-top:6px;font-size:12px;color:var(--beige)}
+.bf-ax div{position:relative;height:16px}
+.bf-ax div span{position:absolute;transform:translateX(50%)}
+.bf-ax div.right span{transform:translateX(-50%)}
+
+/* heatmap */
+.hm-wrap{max-width:min(400px,44vh)}
+@media (max-width:1023px){.hm-wrap{max-width:min(400px,38vh)}}
+.hm-y{font-size:13px;color:var(--beige);margin-bottom:30px}
+.hm-x{font-size:13px;color:var(--beige);text-align:center;margin-left:28px}
+.hm{display:grid;grid-template-columns:28px repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,auto) 24px;gap:4px;position:relative}
+.cell{aspect-ratio:1;border:0;padding:0;border-radius:3px;display:flex;align-items:center;justify-content:center;font:600 15px var(--sans);color:var(--ink);background:var(--surf2);transition:opacity var(--t) var(--ease),box-shadow var(--t) var(--ease),transform var(--t) var(--ease)}
+.cell[data-tip]{cursor:default}
+.cell[data-tip]:hover,.cell[data-tip]:focus-visible{transform:scale(1.04)}
+.cell.sel{box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--white);opacity:1!important}
+.hm-detail{margin-top:var(--s3);padding-top:var(--s2);border-top:1px solid var(--rule);min-height:4.5em}
+.hm-d-h{font-size:14px;color:var(--beige)}
+.hm-d-h b{color:var(--white);font-weight:600}
+.hm-detail ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.hm-detail li{font-size:14px;color:var(--paper);display:grid;grid-template-columns:14px 1fr;column-gap:10px;line-height:1.45}
+.hm-detail li div span{color:var(--beige)}
+.hm-detail .sw{width:10px;height:10px;border-radius:2px;margin-top:5px}
+.sw.lng{background:var(--lounge)}.sw.lib{background:var(--library)}.sw.mid{background:var(--sand)}
+.cell.e{color:transparent}
+.hm .yl,.hm .xl{font-size:12px;color:var(--beige);display:flex;align-items:center;justify-content:center}
+.reg{border:2px solid;border-radius:6px;pointer-events:none;margin:-3px;position:relative;transition:opacity var(--t) var(--ease)}
+.reg span{position:absolute;left:6px;top:-22px;font-size:12px;font-weight:600;white-space:nowrap}
+.reg.rl{border-color:var(--lounge)}.reg.rl span{color:var(--lounge)}
+.reg.rb{border-color:var(--library)}.reg.rb span{color:var(--library)}
+.reg.both{border-color:var(--white);background:rgba(251,246,238,.06)}.reg.both span{color:var(--white);top:50%;left:50%;transform:translate(-50%,-50%);font-size:14px;text-align:center;white-space:normal;width:80%}
+.ramp{display:inline-flex;gap:2px;vertical-align:-2px;margin:0 6px}
+.ramp i{width:14px;height:12px;border-radius:2px;margin:0!important}
+
+/* horizontal bars */
+.hb{position:relative}
+.hb-grid{position:absolute;top:0;bottom:0;left:calc(var(--lab) + 16px);right:56px;pointer-events:none}
+.hb-grid i{position:absolute;top:0;bottom:0;width:1px;background:var(--hair)}
+.hb-grid i:first-child{background:var(--paper)}
+.hb-row{display:grid;grid-template-columns:var(--lab) 1fr;column-gap:16px;align-items:center;padding:5px 0}
+.hb-lab{font-size:14px;color:var(--white);line-height:1.3}
+@media (max-width:639px){.hb-lab{font-size:12px}}
+.hb-bars{display:flex;flex-direction:column;gap:3px;padding-right:56px}
+.hb-line{display:flex;align-items:center;gap:8px;height:16px;position:relative}
+.hb-line.single{height:22px}
+.hb-line .mk{height:100%;border-radius:0 3px 3px 0}
+.hb-ax{display:grid;grid-template-columns:var(--lab) 1fr;column-gap:16px;margin-top:8px}
+.hb-ax .axis{position:relative;height:16px;margin-right:56px;font-size:12px;color:var(--beige)}
+.hb-ax .axis span{position:absolute;transform:translateX(-50%)}
+.eb{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--white);transition:opacity var(--t) var(--ease)}
+.eb::before,.eb::after{content:"";position:absolute;top:-6px;width:2px;height:14px;background:var(--white)}
+.eb::before{left:0}.eb::after{right:0}
+.no-val .val{display:none}
+
+/* diverging agreement bars */
+.dv-row{padding:6px 0;cursor:default}
+.dv-lab{font-size:13px;color:var(--white);line-height:1.35;margin-bottom:4px}
+.dv-bar,.dv-ax{display:grid;grid-template-columns:28px 1fr 1fr 28px 56px;align-items:center}
+.dv-bar{height:22px}
+.dv-side{display:flex;height:100%}
+.dv-side.dis{flex-direction:row-reverse;border-right:1px solid var(--paper)}
+.dv-side .mk{height:100%}
+.dv-n{font-size:13px;font-weight:600;color:var(--white)}
+.dv-n.r{text-align:right}
+.dv-neu{font-size:12px;color:var(--beige);text-align:right}
+.dv-ax{margin-top:8px;font-size:12px;color:var(--beige)}
+.dv-ax .h{display:flex;justify-content:space-between;padding:0 4px}
+@media (min-width:1024px){.dv-row{display:grid;grid-template-columns:200px 1fr;column-gap:16px;align-items:center}.dv-row .dv-lab{margin:0}.dv-ax{margin-left:216px}}
+.s-sd{background:var(--sd)}.s-d{background:var(--d)}.s-a{background:var(--a)}.s-sa{background:var(--sa)}
+
+/* resampling histogram */
+.hist-box{margin-top:var(--s3);padding-top:var(--s2);border-top:1px solid var(--rule);overflow:hidden;max-height:420px;transition:opacity var(--t) var(--ease),max-height var(--t) var(--ease),margin var(--t) var(--ease),padding var(--t) var(--ease)}
+.hist-box.hide{max-height:0;margin-top:0;padding-top:0;border-top-color:transparent}
+.hist{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:8px;align-items:end;height:64px;border-bottom:1px solid var(--paper);margin-top:var(--s2)}
+.hist i{display:block;background:var(--white);border-radius:2px 2px 0 0;height:calc(var(--v) * 100%);transition:height var(--t) var(--ease)}
+.hist i.ours{background:var(--library)}
+.hist-ax{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:8px;font-size:12px;color:var(--beige);text-align:center;margin-top:6px}
+.hist-read{font-size:14px;color:var(--paper);margin:12px 0 var(--s2);min-height:3em}
+.hist-read b{color:var(--white)}
+
+/* ---------- implication ---------- */
+.end{padding:var(--s7) 0}
+.end .wrap{row-gap:var(--s5)}
+@media (min-width:1024px){.end .head{grid-column:1/9}}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gut)}
+@media (max-width:1023px){.acts{grid-template-columns:1fr;row-gap:var(--s5)}}
+.act{border-top:3px solid var(--c);padding-top:var(--s3)}
+.act .big{font-family:var(--serif);font-size:56px;line-height:1;color:var(--white)}
+.act .big small{font:500 16px var(--sans);color:var(--beige);margin-left:6px}
+.act .why{font-size:14px;color:var(--beige);margin-top:6px}
+.act h3{font-family:var(--serif);font-size:25px;line-height:1.2;color:var(--white);margin:var(--s3) 0 10px}
+.act p{font-size:16px;color:var(--paper)}
+
+/* ---------- method ---------- */
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gut);row-gap:var(--s3);margin:0}
+@media (max-width:639px){.facts{grid-template-columns:1fr}}
+.facts div{border-top:1px solid var(--rule);padding-top:12px}
+.facts dt{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--beige);margin-bottom:4px}
+.facts dd{margin:0;font-size:15px;color:var(--paper)}
+.sub-h{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--beige);margin:var(--s5) 0 var(--s2)}
+.issues{margin:0;padding-left:20px;font-size:15px;color:var(--paper)}
+.issues li+li{margin-top:8px}
+.issues b{color:var(--white);font-weight:600}
+.mlead{font-size:15px;color:var(--paper);margin-bottom:var(--s2);max-width:68ch}
+.qtbl td:first-child{color:var(--white);font-weight:600;width:2em}
+.qtbl td:last-child{white-space:nowrap;color:var(--beige)}
+.jump{white-space:nowrap;font-size:13px}
+.dn details{border-top:1px solid var(--rule)}
+.dn details:last-child{border-bottom:1px solid var(--rule)}
+.dn summary{cursor:pointer;list-style:none;padding:var(--s3) 0;display:flex;align-items:center;gap:var(--s2)}
+.dn summary::-webkit-details-marker{display:none}
+.dn summary h3{font-family:var(--serif);font-size:24px;color:var(--white)}
+.dn summary span{font-size:14px;color:var(--beige);margin-left:auto}
+.dn summary::after{content:"+";font-size:24px;color:var(--white);transition:transform var(--t) var(--ease)}
+.dn details[open] summary::after{transform:rotate(45deg)}
+.dn .in{padding-bottom:var(--s4)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--beige);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+td{color:var(--paper)}
+.tpl{display:grid;gap:10px;margin:var(--s3) 0}
+.tpl div{display:grid;grid-template-columns:110px repeat(12,minmax(0,1fr));gap:4px;align-items:center;font-size:13px;color:var(--beige)}
+.tpl i{height:22px;border-radius:2px;background:var(--hair)}
+.tpl i.t{background:var(--white)}.tpl i.c{background:var(--sand)}
+#gridov{position:fixed;inset:0;pointer-events:none;z-index:55;display:none}
+#gridov.on{display:block}
+#gridov .wrap{height:100%}
+#gridov .wrap>i{grid-column:auto;background:rgba(229,87,63,.07);border-left:1px solid rgba(229,87,63,.3);border-right:1px solid rgba(229,87,63,.3)}
+footer{border-top:1px solid var(--rule);padding:var(--s5) 0 var(--s7);font-size:14px;color:var(--beige)}
+footer .wrap{row-gap:var(--s1)}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;background:var(--ink);z-index:95;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;transition:opacity .7s var(--ease)}
+#loader.out{opacity:0;pointer-events:none}
+#ld-line{font-family:var(--serif);font-size:clamp(26px,2.8vw,38px);color:var(--white);text-align:center;min-height:1.4em;opacity:0;transform:translateY(8px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+#ld-line.in{opacity:1;transform:none}
+#ld-line .l,#ld-line .b{font-style:normal}
+#ld-people{display:grid;grid-template-columns:repeat(13,18px);gap:6px}
+#ld-people i{height:18px;border-radius:3px;background:var(--hair);transition:background .4s}
+#ld-people i.lit.lng{background:var(--lounge)}#ld-people i.lit.lib{background:var(--library)}#ld-people i.lit.mid{background:var(--sand)}
+#ld-skip{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--beige)}
+
+/* ---------- the orb cursor ----------
+   #orb sits at the exact pointer position (0×0 box); core and halo are centred on it. */
+#orb{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:100;opacity:0;transition:opacity .3s var(--ease);--oc:229,87,63}
+#orb.on{opacity:1}
+#orb[data-tone="library"]{--oc:242,193,78}
+#orb[data-tone="white"]{--oc:251,246,238}
+#orb i{position:absolute;left:0;top:0;border-radius:50%;transform:translate(-50%,-50%)}
+#orb .core{width:8px;height:8px;background:rgb(var(--oc));transition:width .35s var(--ease),height .35s var(--ease),background .5s var(--ease)}
+#orb .halo{width:34px;height:34px;background:radial-gradient(circle,rgba(var(--oc),.38) 0%,rgba(var(--oc),.14) 45%,rgba(var(--oc),0) 70%);box-shadow:inset 0 0 0 1px rgba(var(--oc),.0);transition:width .5s var(--ease),height .5s var(--ease),box-shadow .5s var(--ease),background .5s var(--ease);animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.75}50%{opacity:1}}
+#orb.hot .halo{width:52px;height:52px;box-shadow:inset 0 0 0 1.5px rgba(var(--oc),.85)}
+#orb.hot .core{width:6px;height:6px}
+#orb.down .halo{width:22px;height:22px}
+#orb.down .core{width:10px;height:10px}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#context">Skip to the story</a>
+<div id="tip" role="tooltip"></div>
+<div id="gridov" aria-hidden="true"><div class="wrap"></div></div>
+<div id="loader" aria-hidden="true"><p id="ld-line"></p><div id="ld-people"></div><p id="ld-skip">Scroll or press any key to skip</p></div>
+
+<header class="mast">
+  <div class="in">
+    <a class="logo" href="#top"><span class="l">Lounge</span> vs <span class="b">Library</span></a>
+    <nav aria-label="Sections">
+      <a href="#context">Context</a><a href="#tension">Tension</a><a href="#evidence">Evidence</a><a href="#insight">Insight</a><a href="#check">Uncertainty</a><a href="#implication">Implication</a><a href="#method" class="keep">Method</a>
+    </nav>
+  </div>
+  <div id="prog" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="title">
+      <p class="kicker">StL301 · A data story</p>
+      <h1 id="h1">Students’ preferred spaces on campus</h1>
+      <p class="deck">We asked 13 DIDI students 13 questions about where they spend their time, then watched the lounge, library and studios for 40 minutes. Seven charts show what we found.</p>
+      <p class="byline"><span>By Anoushka, Jessica and Akshya</span><span>Survey, October 2026</span><span>5 min read</span></p>
+      <div class="how" aria-label="How to read this page"><p><span class="how-i">Scroll</span>to move through the story. Each chart stays in place and changes as you go.</p><p><span class="how-i">Hover</span>any bar or square for its exact numbers. Nothing needs a click.</p></div>
+      <a class="cue" href="#question" aria-label="Scroll down to start"><i></i>Scroll to start</a>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="question" aria-labelledby="h-q">
+  <div class="wrap">
+    <h2 class="q" id="h-q"><span class="l">Lounge</span> <span>or</span> <span class="b">library?</span></h2>
+    <div class="stats">
+      <div class="stat" style="--c:var(--lounge)"><b>8<small>of 13</small></b><span>spend four or more days a week in the lounge</span></div>
+      <div class="stat" style="--c:var(--library)"><b>7<small>of 13</small></b><span>never spend a day in the library</span></div>
+      <div class="stat" style="--c:var(--white)"><b>2<small>of 13</small></b><span>choose the library when they need to focus</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Every panel: kicker and headline; the chart stays pinned while its numbered steps scroll past. -->
+
+<section class="panel scrolly" id="context" data-chart="days" aria-labelledby="h-context">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker"><b>01</b>Context</p>
+      <h2 id="h-context">The <span class="l">lounge</span> is part of the week. The <span class="b">library</span> is not.</h2>
+      </div>
+    <figure class="fig">
+      <p class="fig-t">Days a week spent in each room</p>
+      <p class="fig-s">Number of students · n = 13 · Source: group survey</p>
+      <div class="legend"><span data-hs="c-l"><i class="c-l"></i>Lounge</span><span data-hs="c-b"><i class="c-b"></i>Library</span></div>
+      <div class="fig-c" id="ch-days"></div>
+    </figure>
+    <ol class="steps">
+        <li class="step" data-i="0"><p class="step-n"><b>01</b> / 03 · Lounge</p><p class="cap"><b>8 of 13</b> spend four or five days a week in the lounge.</p></li>
+        <li class="step" data-i="1"><p class="step-n"><b>02</b> / 03 · Library</p><p class="cap"><b>7 of 13</b> never spend a day in the library.</p></li>
+        <li class="step" data-i="2"><p class="step-n"><b>03</b> / 03 · Both rooms</p><p class="cap">Mirror images: the lounge peaks at <b>four days</b>, the library at <b>zero</b>.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="panel scrolly" id="tension" data-chart="hm" aria-labelledby="h-tension">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker"><b>02</b>Tension</p>
+      <h2 id="h-tension">No student is a regular in both rooms</h2>
+      </div>
+    <figure class="fig">
+      <p class="fig-t">Students by days in the lounge and in the library</p>
+      <p class="fig-s">Number of students in each combination · n = 13 · Source: group survey</p>
+      <div class="legend"><span>1<span class="ramp" aria-hidden="true"><i style="background:var(--sand)"></i><i style="background:#E8DCC6"></i><i style="background:var(--white)"></i></span>3 students</span><span><i style="box-shadow:inset 0 0 0 2px var(--lounge)"></i>Lounge regulars</span><span><i style="box-shadow:inset 0 0 0 2px var(--library)"></i>Library regulars</span></div>
+      <div class="fig-c hm-wrap"><p class="hm-y">Library days ↑</p><div class="hm" id="ch-hm"></div><p class="hm-x">Lounge days →</p></div>
+    </figure>
+    <ol class="steps">
+        <li class="step" data-i="0"><p class="step-n"><b>01</b> / 03 · Lounge regulars</p><p class="cap"><b>8 of 13</b> spend four or more days in the lounge.</p></li>
+        <li class="step" data-i="1"><p class="step-n"><b>02</b> / 03 · Library regulars</p><p class="cap"><b>3 of 13</b> spend three or more days in the library.</p></li>
+        <li class="step" data-i="2"><p class="step-n"><b>03</b> / 03 · Regulars in both</p><p class="cap">Regulars in both: <b>none</b>. Students pick one room.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="panel scrolly" id="evidence" data-chart="act" aria-labelledby="h-evidence">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker"><b>03</b>Evidence</p>
+      <h2 id="h-evidence">The lounge is for talking. For its few visitors, so is the library.</h2>
+      </div>
+    <figure class="fig">
+      <p class="fig-t">Students doing each activity on at least half their visits</p>
+      <p class="fig-s">% of respondents · lounge n = 10 · library n = <span id="act-n">13</span> · Source: group survey</p>
+      <div class="legend"><span data-hs="c-l"><i class="c-l"></i>Lounge</span><span data-hs="c-b"><i class="c-b"></i>Library</span></div>
+      <div class="fig-c" id="ch-act"></div>
+    </figure>
+    <ol class="steps">
+        <li class="step" data-i="0"><p class="step-n"><b>01</b> / 03 · Lounge</p><p class="cap"><b>9 of 10</b> lounge users socialise on most visits.</p></li>
+        <li class="step" data-i="1"><p class="step-n"><b>02</b> / 03 · Library, all 13</p><p class="cap">Counting all 13, working alone leads the library: <b>5 of 13</b>.</p></li>
+        <li class="step" data-i="2"><p class="step-n"><b>03</b> / 03 · Library, visitors only</p><p class="cap">7 of those never go. Among the <b>6 who do</b>, talking ties with working.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="panel scrolly" id="evidence-2" data-chart="lk" aria-labelledby="h-evidence-2">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker"><b>04</b>Evidence</p>
+      <h2 id="h-evidence-2">Students don’t need silence. They need to see others working.</h2>
+      </div>
+    <figure class="fig">
+      <p class="fig-t">Agreement with six statements</p>
+      <p class="fig-s">Number of students · <span id="lk-n">all 13</span> · Source: group survey</p>
+      <div class="legend"><span><i class="s-sd"></i>Strongly disagree</span><span><i class="s-d"></i>Disagree</span><span><i class="s-a"></i>Agree</span><span><i class="s-sa"></i>Strongly agree</span></div>
+      <div class="fig-c" id="ch-lk"></div>
+    </figure>
+    <ol class="steps">
+        <li class="step" data-i="0"><p class="step-n"><b>01</b> / 03 · All 13</p><p class="cap"><b>9 of 13</b> work better around others working. Only <b>6</b> need near-silence.</p></li>
+        <li class="step" data-i="1"><p class="step-n"><b>02</b> / 03 · Lounge regulars</p><p class="cap">Lounge regulars feel the library’s noise rules most: <b>6 of 8</b>.</p></li>
+        <li class="step" data-i="2"><p class="step-n"><b>03</b> / 03 · Library regulars</p><p class="cap">Only 3 library regulars: read these bars as <b>three voices</b>.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="panel scrolly" id="evidence-3" data-chart="bar" aria-labelledby="h-evidence-3">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker"><b>05</b>Evidence</p>
+      <h2 id="h-evidence-3">The <span class="b">library</span> feels too formal</h2>
+      </div>
+    <figure class="fig">
+      <p class="fig-t">What keeps students from working in the library</p>
+      <p class="fig-s">Number of students · n = 11 who answered · more than one answer allowed · Source: group survey</p>
+      <div class="legend"><span><i class="c-b"></i>Students naming the reason</span></div>
+      <div class="fig-c" id="ch-bar"></div>
+    </figure>
+    <ol class="steps">
+        <li class="step" data-i="0"><p class="step-n"><b>01</b> / 03 · Top reason</p><p class="cap"><b>5 of 11</b> say the library feels too formal.</p></li>
+        <li class="step" data-i="1"><p class="step-n"><b>02</b> / 03 · The rules</p><p class="cap">Then the rules: <b>3</b> can’t eat there, <b>2</b> can’t talk.</p></li>
+        <li class="step" data-i="2"><p class="step-n"><b>03</b> / 03 · Distance</p><p class="cap">Distance matters less: <b>2 of 11</b>.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="panel scrolly" id="insight" data-chart="foc" aria-labelledby="h-insight">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker"><b>06</b>Insight</p>
+      <h2 id="h-insight">Only 2 of 13 choose the <span class="b">library</span> to focus</h2>
+      </div>
+    <figure class="fig">
+      <p class="fig-t">Where students go to focus, and for a break</p>
+      <p class="fig-s">Number of students · n = 13 · Source: group survey</p>
+      <div class="legend"><span data-hs="c-w"><i class="c-w"></i>To focus</span><span data-hs="c-s"><i class="c-s"></i>For a break</span></div>
+      <div class="fig-c" id="ch-foc"></div>
+      <div class="hist-box hide" id="hist-box">
+        <p class="ctl-lab">Library to focus, in 200 reshuffled surveys</p>
+        <div class="hist" id="hist" aria-hidden="true"></div>
+        <div class="hist-ax" id="hist-ax" aria-hidden="true"></div>
+        <p class="hist-read" id="hist-read" aria-live="polite"></p>
+        <div class="fig-ctl"><span class="ctl-opt">Optional · try it yourself</span><button type="button" class="btn" id="hop-one"><span aria-hidden="true">+</span> Ask 13 other students</button><button type="button" class="btn" id="hop-100"><span aria-hidden="true">+</span> Ask 100 more times</button><button type="button" class="btn btn-ghost" id="hop-reset"><span aria-hidden="true">↺</span> Reset</button></div>
+      </div>
+    </figure>
+    <ol class="steps">
+        <li class="step" data-i="0"><p class="step-n"><b>01</b> / 03 · To focus</p><p class="cap">Studios and the Fab Lab get <b>6</b>. The library gets <b>2</b>.</p></li>
+        <li class="step" data-i="1"><p class="step-n"><b>02</b> / 03 · For a break</p><p class="cap">For a break, <b>10 of 13</b> go to the lounge.</p></li>
+        <li class="step" data-i="2"><p class="step-n"><b>03</b> / 03 · How sure are we?</p><p class="cap">We re-ran our survey <b>200 times</b> by reshuffling our own 13 answers. The histogram builds as you arrive. The count swings widely, so read <b>2 of 13</b> as rough, not exact.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="panel scrolly" id="check" data-chart="ss" aria-labelledby="h-check">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker"><b>07</b>Uncertainty</p>
+      <h2 id="h-check">Students say they socialise more than we saw</h2>
+      </div>
+    <figure class="fig">
+      <p class="fig-t">Socialising in the lounge: said and seen</p>
+      <p class="fig-s">% · Sources: group survey (Q5, Q6); 40-minute observation, 8 lounge moments</p>
+      <div class="legend"><span><i class="c-l"></i>Share</span><span><i style="height:2px;background:var(--white);vertical-align:3px"></i>95% margin of error</span></div>
+      <div class="fig-c no-val" id="ch-ss"></div>
+    </figure>
+    <ol class="steps">
+        <li class="step" data-i="0"><p class="step-n"><b>01</b> / 04 · What they said</p><p class="cap"><b>9 of 10</b> say they socialise on most lounge visits.</p></li>
+        <li class="step" data-i="1"><p class="step-n"><b>02</b> / 04 · Main activity</p><p class="cap">Asked for one main activity: <b>5 of 10</b>.</p></li>
+        <li class="step" data-i="2"><p class="step-n"><b>03</b> / 04 · What we saw</p><p class="cap">In 40 minutes of watching: <b>3 of 8</b> lounge moments.</p></li>
+        <li class="step" data-i="3"><p class="step-n"><b>04</b> / 04 · Margin of error</p><p class="cap">The ranges <b>overlap</b>: with samples this small, part of the gap may be chance.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="end" id="implication" aria-labelledby="h-impl">
+  <div class="wrap">
+    <div class="head"><p class="kicker"><b>08</b>Implication</p><h2 id="h-impl">Bring quiet to the studios. Make the library less formal.</h2></div>
+    <div class="acts">
+      <div class="act" style="--c:var(--white)"><p class="big">6<small>of 13</small></p><p class="why">focus in studios or the Fab Lab</p><h3>Add quiet corners by the studios</h3><p>Students already focus where their tools are.</p></div>
+      <div class="act" style="--c:var(--library)"><p class="big">5<small>of 11</small></p><p class="why">find the library too formal</p><h3>Trial a softer library zone</h3><p>Allow drinks and low talk in one area, then count who comes.</p></div>
+      <div class="act" style="--c:var(--lounge)"><p class="big">3<small>of 8</small></p><p class="why">observed lounge moments with talk</p><h3>Watch the lounge again</h3><p>40 minutes is one snapshot. Observe at lunch and in exam weeks, with more students.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="end" id="method" aria-labelledby="h-method">
+  <div class="wrap">
+    <div class="head"><p class="kicker">Method</p><h2 id="h-method">How we collected the data</h2></div>
+    <div class="read">
+      <dl class="facts">
+        <div><dt>Survey</dt><dd>13 questions, answered online by 13 DIDI students, Years 1 to 4, October 2026.</dd></div>
+        <div><dt>Observation</dt><dd>40 minutes on one weekday afternoon, in 8 rounds of 5 minutes. 15 moments logged; 8 in the lounge.</dd></div>
+        <div><dt>Uncertainty</dt><dd>95% margins of error (Wilson score interval) and bootstrap resampling.</dd></div>
+        <div><dt>Data</dt><dd><a href="data/survey_clean.csv" download>survey_clean.csv</a> · <a href="data/observation_episodes.csv" download>observation_episodes.csv</a></dd></div>
+      </dl>
+
+      <p class="sub-h">The survey: 13 questions</p>
+      <p class="mlead">Every chart is built from one or two of these questions. Q5 and Q6 were shown only to students who answered 1 or more days in Q3.</p>
+      <div class="tbl"><table class="qtbl">
+        <thead><tr><th>Q</th><th>Question</th><th>Answer</th><th>Charts</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>What year are you in?</td><td>Foundation, Year 2, 3 or 4</td><td>02 (hover)</td></tr>
+          <tr><td>2</td><td>What is your major?</td><td>Pick one or two</td><td>02 (hover)</td></tr>
+          <tr><td>3</td><td>In a typical week, how many days do you spend time in the student lounge?</td><td>0 to 5</td><td>01, 02, 04</td></tr>
+          <tr><td>4</td><td>In a typical week, how many days do you spend time in the library?</td><td>0 to 5</td><td>01, 02, 03, 04</td></tr>
+          <tr><td>5</td><td>When you are in the lounge, how often do you: work alone, work in a group, socialise, eat or drink, rest, use your phone?</td><td>Never · a few visits · about half · most visits · every visit</td><td>03, 07</td></tr>
+          <tr><td>6</td><td>What is your main activity in the lounge?</td><td>Pick one</td><td>07</td></tr>
+          <tr><td>7</td><td>When you are in the library, how often do you: (same six activities)</td><td>Same five-point scale</td><td>03</td></tr>
+          <tr><td>8</td><td>What is your main activity in the library?</td><td>Pick one</td><td>Not charted</td></tr>
+          <tr><td>9</td><td>Where do you go when you need to focus?</td><td>Studio · Fab Lab · Lounge · Library · Other</td><td>00, 06</td></tr>
+          <tr><td>10</td><td>Where do you go for a break?</td><td>Same five places</td><td>06</td></tr>
+          <tr><td>11</td><td>Why do you choose those places?</td><td>Open text</td><td>Not charted</td></tr>
+          <tr><td>12</td><td>What keeps you from working in the library?</td><td>Tick all that apply, plus “Other”</td><td>05</td></tr>
+          <tr><td>13</td><td>How much do you agree? Six statements, plus one attention-check row</td><td>Strongly disagree to strongly agree</td><td>04</td></tr>
+        </tbody>
+      </table></div>
+
+      <p class="sub-h">The observation: 40 minutes</p>
+      <p class="mlead">One observer walked a fixed loop (lounge, then library, then the studio corridor) every 5 minutes, for 8 rounds. In each round, every space with students in it got one moment: the activity most people there were doing. The lounge was occupied in all 8 rounds, the library in 5, the studio corridor in 2, which gives 15 moments. Activities were coded as socialising, phone, eating, resting, studying or unclear.</p>
+
+      <p class="sub-h">From answers to charts</p>
+      <ul class="issues logic">
+        <li><b>Regulars (charts 02, 04).</b> Lounge regular: 4 or more days in Q3 (8 students). Library regular: 3 or more days in Q4 (3 students). The library cut-off is lower because no one reported more than 4 library days.</li>
+        <li><b>“At least half their visits” (charts 03, 07).</b> A student counts for an activity if they answered about half, most visits or every visit in Q5 or Q7. Lounge shares use the 10 who visit the lounge.</li>
+        <li><b>Library visitors only (chart 03, step 3).</b> Q7 had no skip, so all 13 answered it. Step 3 keeps only the 6 who gave 1 or more days in Q4.</li>
+        <li><b>Agreement (chart 04).</b> Agree plus strongly agree on the right, disagree plus strongly disagree on the left; neutral answers are counted at the end of each row.</li>
+        <li><b>Barriers (chart 05).</b> Base is the 11 students who ticked at least one reason in Q12. Write-ins named by only one student are grouped as “Other, one each”.</li>
+        <li><b>Said and seen (chart 07).</b> Said: socialising at least half the time in Q5 (9 of 10), or as the main activity in Q6 (5 of 10). Seen: lounge moments coded as socialising (3 of 8).</li>
+        <li><b>How sure (chart 06).</b> Each imagined survey draws 13 students from our 13, with replacement, and counts how many chose the library in Q9.</li>
+      </ul>
+
+      <p class="sub-h">Data quality</p>
+      <ul class="issues">
+        <li>7 students who never visit the library still rated what they do there (chart 03, step 3 corrects for this).</li>
+        <li>3 students who never visit the lounge skipped the lounge questions; lounge shares use 10.</li>
+        <li>The attention-check row in Q13 is blank for all 13 responses.</li>
+        <li>Open answers to Q11 (“why do you choose…”) are not charted.</li>
+      </ul>
+      <div class="dn">
+        <p class="sub-h">Design notes</p>
+        <details open>
+          <summary><h3>Sitemap</h3><span>8 views</span></summary>
+          <div class="in tbl"><table>
+            <thead><tr><th>#</th><th>Chart</th><th>Question</th><th>Interaction</th><th><span class="sr-only">Jump</span></th></tr></thead>
+            <tbody>
+              <tr><td>00</td><td>Key numbers</td><td>What is this about?</td><td>Scroll</td><td><a class="jump" href="#question">Go to chart ↑</a></td></tr>
+              <tr><td>01</td><td>Butterfly bar</td><td>How often is each room used?</td><td>Scroll, hover</td><td><a class="jump" href="#context">Go to chart ↑</a></td></tr>
+              <tr><td>02</td><td>Heatmap</td><td>Does anyone use both?</td><td>Scroll, hover a square to list students</td><td><a class="jump" href="#tension">Go to chart ↑</a></td></tr>
+              <tr><td>03</td><td>Grouped bar</td><td>What happens inside? (bias step)</td><td>Scroll, hover</td><td><a class="jump" href="#evidence">Go to chart ↑</a></td></tr>
+              <tr><td>04</td><td>Diverging bar</td><td>What do students want?</td><td>Scroll, hover</td><td><a class="jump" href="#evidence-2">Go to chart ↑</a></td></tr>
+              <tr><td>05</td><td>Ranked bar</td><td>What keeps them out?</td><td>Scroll, hover</td><td><a class="jump" href="#evidence-3">Go to chart ↑</a></td></tr>
+              <tr><td>06</td><td>Grouped bar + histogram</td><td>Where does focus happen? How sure?</td><td>Scroll; optional resample buttons</td><td><a class="jump" href="#insight">Go to chart ↑</a></td></tr>
+              <tr><td>07</td><td>Bars with error bars</td><td>Can we trust self-report?</td><td>Scroll, hover</td><td><a class="jump" href="#check">Go to chart ↑</a></td></tr>
+            </tbody>
+          </table></div>
+        </details>
+        <details open>
+          <summary><h3>System</h3><span>Grid, colour, interaction</span></summary>
+          <div class="in">
+            <div class="tpl" aria-hidden="true"><div><span>Data panel</span><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i></div></div>
+            <p style="font-size:15px;color:var(--paper)">Text in columns 1–4, column 5 empty, chart in 6–12. Red is always the lounge, yellow always the library. One input per job: scrolling drives every chart (the chart stays pinned while its steps scroll past), hovering a mark or legend item isolates it and shows exact numbers, and the only buttons are optional extras styled as solid buttons. Every change uses the same 0.6s easing. A soft orb follows the pointer and takes the colour of what it touches.</p>
+            <button type="button" class="btn btn-ghost" id="gtog" aria-pressed="false" style="margin-top:var(--s3)">Show grid overlay (G)</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#top"><span class="l">Lounge</span> vs <span class="b">Library</span></a>
+    <p>A data story by Anoushka, Jessica and Akshya for StL301 Communicating with Data, Dubai Institute of Design and Innovation.</p>
+    <p>Methods, cleaning log and references are in the Technical Appendix submitted with this site. AI assistance is disclosed there.</p>
+  </div>
+</footer>
+
+<script>
+/* Cleaned survey data (13 students) and observation log (15 episodes).
+   Same values as data/survey_clean.csv and data/observation_episodes.csv.
+   Frequency: 0 never, 1 a few visits, 2 about half, 3 most visits, 4 every visit.
+   Agreement: -2 strongly disagree ... +2 strongly agree. */
+window.SURVEY = [
+ {
+  "id": 1,
+  "year": 3,
+  "major": "Product Design + Strategic Design Management",
+  "lounge_days": 0,
+  "library_days": 3,
+  "lounge": null,
+  "lounge_main": null,
+  "library": {
+   "alone": 1,
+   "group": 1,
+   "social": 3,
+   "eat": 1,
+   "rest": 2,
+   "phone": 3
+  },
+  "library_main": "Socialising",
+  "focus_place": "Other",
+  "break_place": "Other",
+  "barriers": [
+   "Tables too small"
+  ],
+  "agree": {
+   "bg_noise_helps": -2,
+   "careful_about_noise": -1,
+   "need_near_silence": 1,
+   "rules_inconvenient": -2,
+   "others_working_motivates": 0,
+   "free_to_use_library": 2
+  }
+ },
+ {
+  "id": 2,
+  "year": 3,
+  "major": "Product Design + Strategic Design Management",
+  "lounge_days": 4,
+  "library_days": 1,
+  "lounge": {
+   "alone": 1,
+   "group": 2,
+   "social": 4,
+   "eat": 3,
+   "rest": 3,
+   "phone": 4
+  },
+  "lounge_main": "Socialising",
+  "library": {
+   "alone": 0,
+   "group": 1,
+   "social": 1,
+   "eat": 1,
+   "rest": 0,
+   "phone": 1
+  },
+  "library_main": "Phone or entertainment",
+  "focus_place": "Studio",
+  "break_place": "Lounge",
+  "barriers": [
+   "Too quiet",
+   "Not enough outlets",
+   "Too far from studios"
+  ],
+  "agree": {
+   "bg_noise_helps": 1,
+   "careful_about_noise": 1,
+   "need_near_silence": 0,
+   "rules_inconvenient": -1,
+   "others_working_motivates": 1,
+   "free_to_use_library": -1
+  }
+ },
+ {
+  "id": 3,
+  "year": 4,
+  "major": "Product Design + Strategic Design Management",
+  "lounge_days": 2,
+  "library_days": 0,
+  "lounge": {
+   "alone": 0,
+   "group": 1,
+   "social": 1,
+   "eat": 3,
+   "rest": 1,
+   "phone": 3
+  },
+  "lounge_main": "Eating or drinking",
+  "library": {
+   "alone": 0,
+   "group": 0,
+   "social": 0,
+   "eat": 0,
+   "rest": 0,
+   "phone": 0
+  },
+  "library_main": "Individual work",
+  "focus_place": "Lounge",
+  "break_place": "Lounge",
+  "barriers": [
+   "Can't eat or drink"
+  ],
+  "agree": {
+   "bg_noise_helps": -1,
+   "careful_about_noise": 0,
+   "need_near_silence": 1,
+   "rules_inconvenient": 0,
+   "others_working_motivates": 0,
+   "free_to_use_library": 1
+  }
+ },
+ {
+  "id": 4,
+  "year": 3,
+  "major": "Product Design + Multimedia",
+  "lounge_days": 4,
+  "library_days": 0,
+  "lounge": {
+   "alone": 1,
+   "group": 0,
+   "social": 3,
+   "eat": 3,
+   "rest": 2,
+   "phone": 1
+  },
+  "lounge_main": "Resting",
+  "library": {
+   "alone": 3,
+   "group": 0,
+   "social": 1,
+   "eat": 0,
+   "rest": 0,
+   "phone": 1
+  },
+  "library_main": "Individual work",
+  "focus_place": "Fab Lab",
+  "break_place": "Lounge",
+  "barriers": [
+   "Other"
+  ],
+  "agree": {
+   "bg_noise_helps": -1,
+   "careful_about_noise": 0,
+   "need_near_silence": 0,
+   "rules_inconvenient": 0,
+   "others_working_motivates": 1,
+   "free_to_use_library": -1
+  }
+ },
+ {
+  "id": 5,
+  "year": 3,
+  "major": "Product Design + Strategic Design Management",
+  "lounge_days": 0,
+  "library_days": 4,
+  "lounge": null,
+  "lounge_main": null,
+  "library": {
+   "alone": 1,
+   "group": 0,
+   "social": 4,
+   "eat": 1,
+   "rest": 0,
+   "phone": 4
+  },
+  "library_main": "Socialising",
+  "focus_place": "Library",
+  "break_place": "Library",
+  "barriers": [],
+  "agree": {
+   "bg_noise_helps": -1,
+   "careful_about_noise": -1,
+   "need_near_silence": 1,
+   "rules_inconvenient": 1,
+   "others_working_motivates": 2,
+   "free_to_use_library": 1
+  }
+ },
+ {
+  "id": 6,
+  "year": 1,
+  "major": "Foundation",
+  "lounge_days": 4,
+  "library_days": 0,
+  "lounge": {
+   "alone": 1,
+   "group": 0,
+   "social": 4,
+   "eat": 3,
+   "rest": 1,
+   "phone": 3
+  },
+  "lounge_main": "Phone or entertainment",
+  "library": {
+   "alone": 2,
+   "group": 1,
+   "social": 0,
+   "eat": 0,
+   "rest": 0,
+   "phone": 0
+  },
+  "library_main": "Individual work",
+  "focus_place": "Fab Lab",
+  "break_place": "Lounge",
+  "barriers": [
+   "Can't eat or drink",
+   "Feels too formal"
+  ],
+  "agree": {
+   "bg_noise_helps": 0,
+   "careful_about_noise": 2,
+   "need_near_silence": 1,
+   "rules_inconvenient": 1,
+   "others_working_motivates": 2,
+   "free_to_use_library": 1
+  }
+ },
+ {
+  "id": 7,
+  "year": 2,
+  "major": "Product Design + Multimedia",
+  "lounge_days": 4,
+  "library_days": 1,
+  "lounge": {
+   "alone": 2,
+   "group": 2,
+   "social": 4,
+   "eat": 2,
+   "rest": 1,
+   "phone": 3
+  },
+  "lounge_main": "Socialising",
+  "library": {
+   "alone": 3,
+   "group": 1,
+   "social": 0,
+   "eat": 0,
+   "rest": 0,
+   "phone": 0
+  },
+  "library_main": "Individual work",
+  "focus_place": "Studio",
+  "break_place": "Lounge",
+  "barriers": [
+   "Can't talk with groupmates",
+   "Feels too formal"
+  ],
+  "agree": {
+   "bg_noise_helps": -1,
+   "careful_about_noise": 1,
+   "need_near_silence": 1,
+   "rules_inconvenient": 1,
+   "others_working_motivates": 1,
+   "free_to_use_library": -1
+  }
+ },
+ {
+  "id": 8,
+  "year": 1,
+  "major": "Foundation",
+  "lounge_days": 5,
+  "library_days": 0,
+  "lounge": {
+   "alone": 1,
+   "group": 1,
+   "social": 4,
+   "eat": 1,
+   "rest": 1,
+   "phone": 3
+  },
+  "lounge_main": "Socialising",
+  "library": {
+   "alone": 0,
+   "group": 0,
+   "social": 1,
+   "eat": 0,
+   "rest": 0,
+   "phone": 0
+  },
+  "library_main": "Individual work",
+  "focus_place": "Other",
+  "break_place": "Lounge",
+  "barriers": [
+   "Feels too formal",
+   "Nothing, I prefer elsewhere"
+  ],
+  "agree": {
+   "bg_noise_helps": 0,
+   "careful_about_noise": 2,
+   "need_near_silence": -1,
+   "rules_inconvenient": 0,
+   "others_working_motivates": 1,
+   "free_to_use_library": 1
+  }
+ },
+ {
+  "id": 9,
+  "year": 3,
+  "major": "Strategic Design Management",
+  "lounge_days": 0,
+  "library_days": 4,
+  "lounge": null,
+  "lounge_main": null,
+  "library": {
+   "alone": 3,
+   "group": 1,
+   "social": 2,
+   "eat": 2,
+   "rest": 3,
+   "phone": 4
+  },
+  "library_main": "Individual work",
+  "focus_place": "Library",
+  "break_place": "Library",
+  "barriers": [],
+  "agree": {
+   "bg_noise_helps": -1,
+   "careful_about_noise": 1,
+   "need_near_silence": 0,
+   "rules_inconvenient": 1,
+   "others_working_motivates": 0,
+   "free_to_use_library": 1
+  }
+ },
+ {
+  "id": 10,
+  "year": 1,
+  "major": "Foundation",
+  "lounge_days": 4,
+  "library_days": 1,
+  "lounge": {
+   "alone": 2,
+   "group": 1,
+   "social": 3,
+   "eat": 1,
+   "rest": 1,
+   "phone": 1
+  },
+  "lounge_main": "Socialising",
+  "library": {
+   "alone": 2,
+   "group": 1,
+   "social": 0,
+   "eat": 0,
+   "rest": 0,
+   "phone": 0
+  },
+  "library_main": "Individual work",
+  "focus_place": "Studio",
+  "break_place": "Lounge",
+  "barriers": [
+   "Too far from studios"
+  ],
+  "agree": {
+   "bg_noise_helps": 0,
+   "careful_about_noise": 0,
+   "need_near_silence": 0,
+   "rules_inconvenient": -1,
+   "others_working_motivates": 0,
+   "free_to_use_library": 1
+  }
+ },
+ {
+  "id": 11,
+  "year": 2,
+  "major": "Product Design + Strategic Design Management",
+  "lounge_days": 5,
+  "library_days": 0,
+  "lounge": {
+   "alone": 1,
+   "group": 3,
+   "social": 4,
+   "eat": 1,
+   "rest": 0,
+   "phone": 1
+  },
+  "lounge_main": "Socialising",
+  "library": {
+   "alone": 1,
+   "group": 0,
+   "social": 0,
+   "eat": 0,
+   "rest": 0,
+   "phone": 0
+  },
+  "library_main": "Individual work",
+  "focus_place": "Studio",
+  "break_place": "Lounge",
+  "barriers": [
+   "Can't talk with groupmates",
+   "Seats"
+  ],
+  "agree": {
+   "bg_noise_helps": 0,
+   "careful_about_noise": 1,
+   "need_near_silence": 0,
+   "rules_inconvenient": 1,
+   "others_working_motivates": 1,
+   "free_to_use_library": 0
+  }
+ },
+ {
+  "id": 12,
+  "year": 3,
+  "major": "Product Design + Multimedia",
+  "lounge_days": 4,
+  "library_days": 0,
+  "lounge": {
+   "alone": 4,
+   "group": 2,
+   "social": 4,
+   "eat": 4,
+   "rest": 3,
+   "phone": 4
+  },
+  "lounge_main": "Phone or entertainment",
+  "library": {
+   "alone": 1,
+   "group": 1,
+   "social": 1,
+   "eat": 0,
+   "rest": 0,
+   "phone": 0
+  },
+  "library_main": "Group work",
+  "focus_place": "Lounge",
+  "break_place": "Lounge",
+  "barriers": [
+   "Can't eat or drink",
+   "Feels too formal"
+  ],
+  "agree": {
+   "bg_noise_helps": -2,
+   "careful_about_noise": 1,
+   "need_near_silence": 0,
+   "rules_inconvenient": 1,
+   "others_working_motivates": 1,
+   "free_to_use_library": 0
+  }
+ },
+ {
+  "id": 13,
+  "year": 2,
+  "major": "Strategic Design Management",
+  "lounge_days": 3,
+  "library_days": 0,
+  "lounge": {
+   "alone": 1,
+   "group": 1,
+   "social": 3,
+   "eat": 0,
+   "rest": 1,
+   "phone": 4
+  },
+  "lounge_main": "Phone or entertainment",
+  "library": {
+   "alone": 0,
+   "group": 0,
+   "social": 0,
+   "eat": 0,
+   "rest": 0,
+   "phone": 0
+  },
+  "library_main": "Individual work",
+  "focus_place": "Lounge",
+  "break_place": "Lounge",
+  "barriers": [
+   "Feels too formal",
+   "Nothing, I prefer elsewhere"
+  ],
+  "agree": {
+   "bg_noise_helps": 0,
+   "careful_about_noise": 1,
+   "need_near_silence": 2,
+   "rules_inconvenient": 0,
+   "others_working_motivates": 1,
+   "free_to_use_library": 0
+  }
+ }
+];
+window.OBSERVATION = [{"episode": 1, "space": "Lounge", "activity": "Socialising"}, {"episode": 2, "space": "Lounge", "activity": "Socialising"}, {"episode": 3, "space": "Lounge", "activity": "Socialising"}, {"episode": 4, "space": "Lounge", "activity": "Phone"}, {"episode": 5, "space": "Lounge", "activity": "Phone"}, {"episode": 6, "space": "Lounge", "activity": "Eating"}, {"episode": 7, "space": "Lounge", "activity": "Resting"}, {"episode": 8, "space": "Lounge", "activity": "Studying"}, {"episode": 9, "space": "Library", "activity": "Studying"}, {"episode": 10, "space": "Library", "activity": "Studying"}, {"episode": 11, "space": "Library", "activity": "Studying"}, {"episode": 12, "space": "Library", "activity": "Studying"}, {"episode": 13, "space": "Library", "activity": "Unclear"}, {"episode": 14, "space": "Studio or mixed", "activity": "Studying"}, {"episode": 15, "space": "Studio or mixed", "activity": "Unclear"}];
+
+/* =========================================================
+   Charts. Each chart builds its marks once at zero size and
+   exposes step(i), which only changes sizes, visibility and emphasis.
+   Every hoverable item carries data-row (for the shared hover rule)
+   and data-tip (for the shared tooltip).
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const P = window.SURVEY;
+const camp = p => p.lounge_days >= 4 ? 'lng' : p.library_days >= 3 ? 'lib' : 'mid';
+
+/* ---------- helpers ---------- */
+function wilson(k, n) {
+  if (!n) return [0, 1];
+  const z = 1.96, p = k / n, z2 = z * z, d = 1 + z2 / n;
+  const c = (p + z2 / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / d;
+  return [Math.max(0, c - h), Math.min(1, c + h)];
+}
+const pc = (k, n) => n ? Math.round(k / n * 100) : 0;
+const moe = (k, n) => { const [a, b] = wilson(k, n); return `${Math.round(a * 100)}–${Math.round(b * 100)}%`; };
+/* one tooltip format everywhere: title, main line, optional small note */
+const tipText = (title, line, note) => `<b>${title}</b><br>${line}${note ? `<small>${note}</small>` : ''}`;
+function srTable(cap, head, rows) {
+  return `<div class="sr-only"><table><caption>${cap}</caption><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- horizontal bar chart (single or grouped) ---------- */
+function HBar(el, { rows, series, max, ticks, fmt }) {
+  el.innerHTML = `<div class="hb"><div class="hb-grid">${ticks.map(t => `<i style="left:${t / max * 100}%"></i>`).join('')}</div>` +
+    rows.map(r => `<div class="hb-row" data-row="${r.key}"><div class="hb-lab">${r.label}</div><div class="hb-bars">${series.map(s =>
+      `<div class="hb-line${series.length === 1 ? ' single' : ''}" data-s="${s.key}"><span class="mk ${s.cls}" style="width:0"></span><span class="val"></span></div>`).join('')}</div></div>`).join('') +
+    `</div><div class="hb-ax"><span></span><div class="axis">${ticks.map(t => `<span style="left:${t / max * 100}%">${fmt(t)}</span>`).join('')}</div></div>`;
+  return {
+    set(values, { show = {}, focus = null } = {}) {
+      rows.forEach(r => {
+        const row = $(`.hb-row[data-row="${r.key}"]`, el);
+        row.classList.toggle('dim', !!focus && !focus.includes(r.key));
+        series.forEach(s => {
+          const line = $(`[data-s="${s.key}"]`, row), bar = $('.mk', line), lab = $('.val', line), d = values[r.key][s.key], on = show[s.key] !== false;
+          bar.style.width = on ? `${d.v / max * 100}%` : '0';
+          bar.dataset.tip = d.tip; lab.textContent = d.text; lab.style.opacity = on ? 1 : 0;
+          line.classList.toggle('hide', !on);
+        });
+      });
+    }
+  };
+}
+
+const CH = {};
+
+/* 01 · butterfly: days a week in each room */
+CH.days = (() => {
+  const el = $('#ch-days'), DAYS = [0, 1, 2, 3, 4, 5], MAX = 7, TICKS = [0, 2, 4, 6];
+  const lc = DAYS.map(d => P.filter(p => p.lounge_days === d).length), bc = DAYS.map(d => P.filter(p => p.library_days === d).length);
+  const w = n => `calc((100% - 28px) * ${n / MAX})`;
+  el.innerHTML = `<div class="bf-head"><span>Lounge</span><span>Days</span><span>Library</span></div>` +
+    DAYS.map((d, i) => `<div class="bf-row" data-row="${d}">
+      <div class="bf-side left"><span class="mk c-l" style="width:0" data-tip="${tipText(`Lounge · ${d} day${d === 1 ? '' : 's'} a week`, `${lc[i]} of 13 students`)}"></span><span class="val">${lc[i]}</span></div>
+      <div class="bf-lab">${d}</div>
+      <div class="bf-side right"><span class="mk c-b" style="width:0" data-tip="${tipText(`Library · ${d} day${d === 1 ? '' : 's'} a week`, `${bc[i]} of 13 students`)}"></span><span class="val">${bc[i]}</span></div></div>`).join('') +
+    `<div class="bf-ax"><div>${TICKS.map(t => `<span style="right:${w(t)}">${t}</span>`).join('')}</div><span></span><div class="right">${TICKS.map(t => `<span style="left:${w(t)}">${t}</span>`).join('')}</div></div>` +
+    srTable('Days a week in each room', ['Days', 'Lounge', 'Library'], DAYS.map((d, i) => [d, lc[i], bc[i]]));
+  return {
+    step(i) {
+      DAYS.forEach((d, k) => {
+        const row = $(`.bf-row[data-row="${d}"]`, el), L = $('.left', row), R = $('.right', row);
+        $('.mk', L).style.width = w(lc[k]);
+        $('.mk', R).style.width = i >= 1 ? w(bc[k]) : '0';
+        $('.val', R).style.opacity = i >= 1 ? 1 : 0;
+        L.classList.toggle('dim', (i === 0 && d < 4) || i === 1);
+        R.classList.toggle('dim', i === 1 && d !== 0);
+      });
+    }
+  };
+})();
+
+/* 02 · heatmap: lounge days × library days */
+CH.hm = (() => {
+  const el = $('#ch-hm'), cells = {};
+  P.forEach(p => { (cells[p.lounge_days + ',' + p.library_days] ||= []).push(p); });
+  const RAMP = ['', 'var(--sand)', '#E8DCC6', 'var(--white)'];
+  let h = '';
+  for (let y = 5; y >= 0; y--) {
+    h += `<span class="yl" style="grid-column:1;grid-row:${6 - y}">${y}</span>`;
+    for (let x = 0; x <= 5; x++) {
+      const c = cells[x + ',' + y] || [], n = c.length;
+      const who = c.map(p => `Year ${p.year}, ${p.major}`).join('<br>');
+      h += n
+        ? `<span class="cell" tabindex="0" role="img" data-x="${x}" data-y="${y}" data-row="${x}-${y}" style="grid-column:${x + 2};grid-row:${6 - y};background:${RAMP[Math.min(n, 3)]}" data-tip="${tipText(`Lounge ${x} day${x === 1 ? '' : 's'} · library ${y} day${y === 1 ? '' : 's'}`, `${n} student${n === 1 ? '' : 's'}`, 'Listed below the chart')}" aria-label="Lounge ${x} days, library ${y} days: ${n} student${n === 1 ? '' : 's'}.">${n}</span>`
+        : `<span class="cell e" data-x="${x}" data-y="${y}" style="grid-column:${x + 2};grid-row:${6 - y}"></span>`;
+    }
+  }
+  for (let x = 0; x <= 5; x++) h += `<span class="xl" style="grid-column:${x + 2};grid-row:7">${x}</span>`;
+  /* regions sit on the same grid tracks as the cells, so edges align exactly */
+  h += `<span class="reg rl hide" style="grid-column:6/8;grid-row:1/7"><span>Lounge regulars · 8</span></span>`;
+  h += `<span class="reg rb hide" style="grid-column:2/8;grid-row:1/4"><span>Library regulars · 3</span></span>`;
+  h += `<span class="reg both hide" style="grid-column:6/8;grid-row:1/4"><span>Regular in both · 0</span></span>`;
+  el.innerHTML = h;
+  /* hover (or keyboard-focus) a square: list the students in it. No click needed. */
+  const PLACE = { Lounge: 'the lounge', Library: 'the library', Studio: 'a studio', 'Fab Lab': 'the Fab Lab', Other: 'somewhere else' };
+  const det = document.createElement('div');
+  det.className = 'hm-detail'; det.setAttribute('aria-live', 'polite');
+  const EMPTY = '<p class="hm-d-h">Hover a square to see the students in it.</p>';
+  det.innerHTML = EMPTY;
+  el.parentElement.appendChild(det);
+  const show = b => {
+    if (!b || b.classList.contains('sel')) return;
+    $$('.cell.sel', el).forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel');
+    const list = cells[b.dataset.x + ',' + b.dataset.y];
+    const dd = v => `${v} day${v === '1' ? '' : 's'}`;
+    det.innerHTML = `<p class="hm-d-h"><b>Lounge ${dd(b.dataset.x)} · library ${dd(b.dataset.y)}</b> · ${list.length} student${list.length === 1 ? '' : 's'}</p><ul>` +
+      list.map(p => `<li><span class="sw ${camp(p)}"></span><div><b>Year ${p.year}</b>, ${p.major}<br><span>Focuses in ${PLACE[p.focus_place]}, takes breaks in ${PLACE[p.break_place]}</span></div></li>`).join('') + '</ul>';
+  };
+  el.addEventListener('mouseover', e => show(e.target.closest('.cell[data-tip]')));
+  el.addEventListener('focusin', e => show(e.target.closest('.cell[data-tip]')));
+  el.insertAdjacentHTML('afterend', srTable('Students by lounge and library days', ['Lounge days', 'Library days', 'Students'], Object.entries(cells).map(([k, v]) => [...k.split(','), v.length])));
+  return {
+    step(i) {
+      ['rl', 'rb', 'both'].forEach((c, k) => $('.' + c, el).classList.toggle('hide', i !== k));
+      $$('.cell', el).forEach(c => {
+        const x = +c.dataset.x, y = +c.dataset.y;
+        const inside = i === 0 ? x >= 4 : i === 1 ? y >= 3 : (x >= 4 && y >= 3);
+        c.classList.toggle('dim', !inside && i !== 2);
+      });
+    }
+  };
+})();
+
+/* 03 · grouped bars: activities; step 3 removes non-visitors (bias correction) */
+CH.act = (() => {
+  const ACTS = [['social', 'Socialising'], ['phone', 'Phone, videos'], ['eat', 'Eating, drinking'], ['group', 'Group work'], ['alone', 'Working alone'], ['rest', 'Resting']];
+  const chart = HBar($('#ch-act'), { rows: ACTS.map(([k, l]) => ({ key: k, label: l })), series: [{ key: 'l', cls: 'c-l' }, { key: 'b', cls: 'c-b' }], max: 100, ticks: [0, 25, 50, 75, 100], fmt: v => v + '%' });
+  const lP = P.filter(p => p.lounge);
+  const FOCUS = [['social'], ['alone'], ['social', 'phone', 'alone']];
+  return {
+    step(i) {
+      const bP = i === 2 ? P.filter(p => p.library_days >= 1) : P, vals = {}, rows = [];
+      ACTS.forEach(([k, lab]) => {
+        const lk = lP.filter(p => p.lounge[k] >= 2).length, bk = bP.filter(p => p.library[k] >= 2).length;
+        vals[k] = {
+          l: { v: lk / lP.length * 100, text: `${pc(lk, lP.length)}%`, tip: tipText(`Lounge · ${lab}`, `${lk} of ${lP.length} students (${pc(lk, lP.length)}%)`, `Margin of error ${moe(lk, lP.length)}`) },
+          b: { v: bk / bP.length * 100, text: `${pc(bk, bP.length)}%`, tip: tipText(`Library · ${lab}`, `${bk} of ${bP.length} students (${pc(bk, bP.length)}%)`, `Margin of error ${moe(bk, bP.length)}`) }
+        };
+        rows.push([lab, `${lk} of ${lP.length}`, `${bk} of ${bP.length}`]);
+      });
+      chart.set(vals, { show: { b: i >= 1 }, focus: FOCUS[i] });
+      $('#act-n').textContent = bP.length;
+      $('#ch-act .sr-only')?.remove();
+      $('#ch-act').insertAdjacentHTML('beforeend', srTable('Activities on at least half of visits', ['Activity', 'Lounge', 'Library'], rows));
+    }
+  };
+})();
+
+/* 04 · diverging stacked bars: agreement, by group */
+CH.lk = (() => {
+  const ST = [['others_working_motivates', 'Seeing others work motivates me'], ['careful_about_noise', 'I must be careful about noise in the library'], ['free_to_use_library', 'I feel free to use the library as I want'], ['need_near_silence', 'I need near-silence to focus'], ['rules_inconvenient', 'Library rules make it inconvenient to stay'], ['bg_noise_helps', 'Background noise helps me concentrate']];
+  const el = $('#ch-lk');
+  el.innerHTML = ST.map(([k, lab]) => `<div class="dv-row" data-row="${k}"><p class="dv-lab">${lab}</p><div class="dv-bar"><span class="dv-n dn"></span>
+    <div class="dv-side dis"><span class="mk s-d" style="width:0"></span><span class="mk s-sd" style="width:0"></span></div>
+    <div class="dv-side agr"><span class="mk s-a" style="width:0"></span><span class="mk s-sa" style="width:0"></span></div><span class="dv-n r an"></span><span class="dv-neu"></span></div></div>`).join('') +
+    `<div class="dv-ax"><span></span><div class="h"><span>← Disagree</span><span></span></div><div class="h"><span></span><span>Agree →</span></div><span></span><span style="text-align:right">Neutral</span></div>`;
+  const GROUPS = [['all', 'all 13'], ['lng', '8 lounge regulars'], ['lib', '3 library regulars']];
+  return {
+    step(i) {
+      const [g, label] = GROUPS[i], ppl = g === 'all' ? P : P.filter(p => camp(p) === g), n = ppl.length, rows = [];
+      ST.forEach(([k, lab]) => {
+        const c = v => ppl.filter(p => p.agree[k] === v).length, sd = c(-2), d = c(-1), ne = c(0), a = c(1), sa = c(2);
+        const r = $(`[data-row="${k}"]`, el), dis = $('.dis', r).children, agr = $('.agr', r).children, w = x => (x / n * 100) + '%';
+        dis[0].style.width = w(d); dis[1].style.width = w(sd); agr[0].style.width = w(a); agr[1].style.width = w(sa);
+        $('.dn', r).textContent = sd + d; $('.an', r).textContent = a + sa; $('.dv-neu', r).textContent = ne;
+        $$('.mk', r).forEach(s => { s.dataset.tip = tipText(lab, `${a + sa} agree · ${ne} neutral · ${sd + d} disagree`, `of ${label}`); });
+        rows.push([lab, sa, a, ne, d, sd]);
+      });
+      $('#lk-n').textContent = label;
+      $('.sr-only', el)?.remove();
+      el.insertAdjacentHTML('beforeend', srTable('Agreement', ['Statement', 'Strongly agree', 'Agree', 'Neutral', 'Disagree', 'Strongly disagree'], rows));
+    }
+  };
+})();
+
+/* 05 · ranked bars: barriers to the library */
+CH.bar = (() => {
+  const MAIN = ['Feels too formal', "Can't eat or drink", "Can't talk with groupmates", 'Too far from studios', 'Nothing, I prefer elsewhere'];
+  const N = P.filter(p => p.barriers.length).length;
+  const rows = MAIN.map(m => ({ key: m, label: m.replace("'", '’'), k: P.filter(p => p.barriers.includes(m)).length }));
+  const others = P.flatMap(p => p.barriers.filter(b => !MAIN.includes(b)));
+  rows.push({ key: 'other', label: 'Other, one each', k: others.length, note: others.join(', ') });
+  const chart = HBar($('#ch-bar'), { rows, series: [{ key: 'v', cls: 'c-b' }], max: N, ticks: [0, 2, 4, 6, 8, 10], fmt: v => v });
+  const vals = Object.fromEntries(rows.map(r => [r.key, { v: { v: r.k, text: r.k, tip: tipText(r.label, `${r.k} of ${N} students (${pc(r.k, N)}%)`, r.note) } }]));
+  $('#ch-bar').insertAdjacentHTML('beforeend', srTable('Barriers to the library', ['Reason', 'Students'], rows.map(r => [r.label, r.k])));
+  const FOCUS = [['Feels too formal'], ["Can't eat or drink", "Can't talk with groupmates"], ['Too far from studios']];
+  return { step(i) { chart.set(vals, { focus: FOCUS[i] }); } };
+})();
+
+/* 06 · grouped bars + bootstrap histogram: focus vs break */
+CH.foc = (() => {
+  const PL = ['Studio', 'Fab Lab', 'Lounge', 'Library', 'Other'];
+  const chart = HBar($('#ch-foc'), { rows: PL.map(p => ({ key: p, label: p })), series: [{ key: 'f', cls: 'c-w' }, { key: 'r', cls: 'c-s' }], max: 13, ticks: [0, 3, 6, 9, 12], fmt: v => v });
+  const OURS = P.filter(p => p.focus_place === 'Library').length, MAXK = 7;
+  let cur = 0, sample = P, draws = [];
+  function draw() {
+    const vals = {};
+    PL.forEach(pl => {
+      const f = sample.filter(p => p.focus_place === pl).length, r = sample.filter(p => p.break_place === pl).length;
+      vals[pl] = { f: { v: f, text: f, tip: tipText(`${pl} · to focus`, `${f} of 13 students`) }, r: { v: r, text: r, tip: tipText(`${pl} · for a break`, `${r} of 13 students`) } };
+    });
+    chart.set(vals, { show: { r: cur >= 1 }, focus: cur === 0 ? ['Library', 'Studio', 'Fab Lab'] : cur === 1 ? ['Lounge'] : ['Library'] });
+  }
+  $('#ch-foc').insertAdjacentHTML('beforeend', srTable('Where students go', ['Place', 'To focus', 'For a break'], PL.map(pl => [pl, P.filter(p => p.focus_place === pl).length, P.filter(p => p.break_place === pl).length])));
+  $('#hist-ax').innerHTML = Array.from({ length: MAXK + 1 }, (_, k) => `<span>${k === MAXK ? k + '+' : k}</span>`).join('');
+  function hist() {
+    const c = Array(MAXK + 1).fill(0); draws.forEach(k => c[Math.min(k, MAXK)]++);
+    const m = Math.max(1, ...c);
+    $('#hist').innerHTML = c.map((v, k) => `<i class="${k === OURS ? 'ours' : ''}" style="--v:${draws.length ? v / m : (k === OURS ? 1 : 0)}"></i>`).join('');
+    if (!draws.length) { $('#hist-read').innerHTML = `Our survey: <b>${OURS} of 13</b> (yellow).`; return; }
+    const s = [...draws].sort((a, b) => a - b), q = f => s[Math.min(s.length - 1, Math.floor(f * s.length))];
+    $('#hist-read').innerHTML = `Latest: <b>${draws[draws.length - 1]} of 13</b>. Across ${draws.length} imagined surveys, 90% fall between <b>${q(.05)} and ${q(.95)}</b>.`;
+  }
+  const resample = () => Array.from({ length: 13 }, () => P[Math.floor(Math.random() * 13)]);
+  const add = k => { for (let i = 0; i < k; i++) { sample = resample(); draws.push(sample.filter(p => p.focus_place === 'Library').length); } draw(); hist(); };
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timer = 0;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  /* 200 imagined surveys, 5 at a time, so the histogram visibly builds */
+  const autorun = () => {
+    stop();
+    if (RM) { add(200); return; }
+    let left = 200;
+    const tick = () => { add(5); left -= 5; if (left > 0 && cur === 2) timer = setTimeout(tick, 70); else { timer = 0; sample = P; draw(); } };
+    tick();
+  };
+  $('#hop-one').addEventListener('click', () => { stop(); add(1); });
+  $('#hop-100').addEventListener('click', () => { stop(); add(100); });
+  $('#hop-reset').addEventListener('click', () => { stop(); draws = []; sample = P; draw(); hist(); });
+  hist();
+  return {
+    step(i) {
+      cur = i;
+      $('#hist-box').classList.toggle('hide', i < 2);
+      if (i < 2) { stop(); sample = P; draws = []; hist(); draw(); }
+      else if (!draws.length) autorun();
+      else draw();
+    }
+  };
+})();
+
+/* 07 · bars with error bars: said vs seen */
+CH.ss = (() => {
+  const lP = P.filter(p => p.lounge), O = window.OBSERVATION.filter(e => e.space === 'Lounge');
+  const rows = [
+    { key: 'half', label: 'Said: socialise on most visits', k: lP.filter(p => p.lounge.social >= 2).length, n: lP.length },
+    { key: 'main', label: 'Said: socialising is my main activity', k: lP.filter(p => p.lounge_main === 'Socialising').length, n: lP.length },
+    { key: 'saw', label: 'Seen: moments with socialising', k: O.filter(e => e.activity === 'Socialising').length, n: O.length }
+  ];
+  rows.forEach(r => { r.label += ` <span style="color:var(--beige)">· ${r.k}/${r.n}</span>`; });
+  const el = $('#ch-ss');
+  const chart = HBar(el, { rows, series: [{ key: 'v', cls: 'c-l' }], max: 100, ticks: [0, 25, 50, 75, 100], fmt: v => v + '%' });
+  rows.forEach(r => { const [a, b] = wilson(r.k, r.n); $(`.hb-row[data-row="${r.key}"] .hb-line`, el).insertAdjacentHTML('beforeend', `<span class="eb hide" style="left:${a * 100}%;width:${(b - a) * 100}%"></span>`); });
+  const full = Object.fromEntries(rows.map(r => [r.key, { v: { v: r.k / r.n * 100, text: '', tip: tipText(r.label.replace(/ <span.*$/, ''), `${r.k} of ${r.n} (${pc(r.k, r.n)}%)`, `Margin of error ${moe(r.k, r.n)}`) } }]));
+  el.insertAdjacentHTML('beforeend', srTable('Said versus seen', ['Measure', 'Count', 'Of', 'Margin of error'], rows.map(r => [r.label.replace(/ <span.*$/, ''), r.k, r.n, moe(r.k, r.n)])));
+  return {
+    step(i) {
+      const shown = rows.slice(0, Math.min(i, 2) + 1).map(r => r.key);
+      chart.set(Object.fromEntries(rows.map(r => [r.key, { v: shown.includes(r.key) ? full[r.key].v : { ...full[r.key].v, v: 0 } }])), { focus: i === 3 ? null : [shown[shown.length - 1]] });
+      $$('.eb', el).forEach(e => e.classList.toggle('hide', i < 3));
+    }
+  };
+})();
+
+window.CH = CH;
+window.camp = camp;
+
+/* =========================================================
+   Interaction system — one rule per input:
+   SCROLL  drives everything: the chart is pinned while its numbered steps
+           scroll past, and the step crossing the reading line sets the chart.
+   HOVER   a mark, square or legend item isolates it and shows the tooltip.
+   CLICK   only the optional, clearly styled buttons (.btn) and links.
+   ========================================================= */
+document.documentElement.classList.add('js');
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- tooltip ---------- */
+const tip = $('#tip');
+function placeTip(x, y) {
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(x + 18, innerWidth - w - 8)) + 'px';
+  tip.style.top = (y + h + 28 > innerHeight ? y - h - 14 : y + 20) + 'px';
+}
+document.addEventListener('mouseover', e => { const t = e.target.closest('.mk[data-tip], .cell[data-tip]'); if (t) { tip.innerHTML = t.dataset.tip; tip.classList.add('on'); } else tip.classList.remove('on'); });
+document.addEventListener('mousemove', e => { if (tip.classList.contains('on')) placeTip(e.clientX, e.clientY); });
+addEventListener('scroll', () => tip.classList.remove('on'), { passive: true });
+
+/* ---------- hover: isolate a row/cell, or a legend series ---------- */
+/* only an actual mark (bar, segment, square) triggers this — not the row's label or empty space */
+const MARK = '.mk, .cell[data-tip]';
+$$('.fig-c').forEach(c => {
+  c.addEventListener('mouseover', e => {
+    const mk = e.target.closest(MARK), r = mk && mk.closest('[data-row]');
+    $$('.hot', c).forEach(x => x !== r && x.classList.remove('hot'));
+    if (r) { r.classList.add('hot'); c.classList.add('hovering'); } else c.classList.remove('hovering');
+  });
+  c.addEventListener('mouseleave', () => { c.classList.remove('hovering'); $$('.hot', c).forEach(x => x.classList.remove('hot')); });
+});
+$$('.legend [data-hs]').forEach(s => {
+  const fig = s.closest('.fig');
+  s.addEventListener('mouseenter', () => { fig.dataset.hs = s.dataset.hs; });
+  s.addEventListener('mouseleave', () => { delete fig.dataset.hs; });
+});
+
+/* ---------- steps: scroll only ---------- */
+$$('section.panel[data-chart]').forEach(sec => {
+  const ch = CH[sec.dataset.chart], steps = $$('.step', sec), fig = $('.fig', sec), n = steps.length;
+  /* where-am-I dots in the chart frame (display only) */
+  const dots = document.createElement('div');
+  dots.className = 'fig-dots'; dots.setAttribute('aria-hidden', 'true');
+  dots.innerHTML = steps.map(() => '<i></i>').join('') + '<span></span>';
+  fig.appendChild(dots);
+  const di = $$('i', dots), dl = $('span', dots);
+  let cur = -1;
+  const go = i => {
+    if (i === cur) return;
+    cur = i;
+    steps.forEach((s, k) => s.classList.toggle('on', k === i));
+    di.forEach((d, k) => d.classList.toggle('on', k <= i));
+    dl.textContent = i < n - 1 ? `Step ${i + 1} of ${n} · scroll ↓` : `Step ${n} of ${n}`;
+    ch.step(i);
+  };
+  /* the reading line sits a little below the middle of the screen */
+  const sio = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) go(+en.target.dataset.i); }), { rootMargin: matchMedia('(max-width:1023px)').matches ? '-78% 0px -22% 0px' : '-58% 0px -42% 0px' });
+  steps.forEach(s => sio.observe(s));
+  /* draw step 1 as soon as the panel arrives, before the first step reaches the line */
+  new IntersectionObserver((es, io) => es.forEach(en => {
+    if (en.isIntersecting) { io.disconnect(); setTimeout(() => { if (cur < 0) go(0); }, REDUCE ? 0 : 350); }
+  }), { rootMargin: '0px 0px -35% 0px' }).observe(sec);
+});
+
+/* ---------- arrival, nav state, progress ---------- */
+const secs = $$('main section');
+const rio = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) en.target.classList.add('seen'); }), { threshold: .12 });
+secs.forEach(s => rio.observe(s));
+const NAV = { 'evidence-2': 'evidence', 'evidence-3': 'evidence' };
+const nio = new IntersectionObserver(es => es.forEach(en => {
+  if (!en.isIntersecting) return;
+  const id = NAV[en.target.id] || en.target.id;
+  $$('.mast nav a').forEach(a => a.classList.toggle('cur', a.getAttribute('href') === '#' + id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+secs.forEach(s => nio.observe(s));
+const prog = $('#prog'); let tk = false;
+addEventListener('scroll', () => {
+  if (tk) return; tk = true;
+  requestAnimationFrame(() => { const m = document.documentElement.scrollHeight - innerHeight; prog.style.transform = `scaleX(${m > 0 ? scrollY / m : 0})`; tk = false; });
+}, { passive: true });
+
+/* ---------- design notes: sitemap rows, grid overlay ---------- */
+$('#gridov .wrap').innerHTML = '<i></i>'.repeat(12);
+const gtog = $('#gtog');
+function setGrid(show) { $('#gridov').classList.toggle('on', show); gtog.setAttribute('aria-pressed', String(show)); gtog.textContent = show ? 'Hide grid overlay (G)' : 'Show grid overlay (G)'; }
+gtog.addEventListener('click', () => setGrid(!$('#gridov').classList.contains('on')));
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea')) return; if (e.key.toLowerCase() === 'g') setGrid(!$('#gridov').classList.contains('on')); });
+function fitOverlay() { const n = +getComputedStyle(document.documentElement).getPropertyValue('--cols') || 12; $$('#gridov .wrap i').forEach((c, i) => { c.style.display = i < n ? '' : 'none'; }); }
+fitOverlay(); addEventListener('resize', fitOverlay);
+
+/* ---------- loader: three lines, the 13 students light up by group ---------- */
+(() => {
+  const el = $('#loader');
+  if (REDUCE) { el.remove(); return; }
+  const line = $('#ld-line'), lp = $('#ld-people');
+  const ORDER = [...P].sort((a, b) => (b.library_days - b.lounge_days) - (a.library_days - a.lounge_days) || a.id - b.id);
+  lp.innerHTML = ORDER.map(p => `<i class="${camp(p)}"></i>`).join('');
+  const fr = [...lp.children];
+  const LINES = ['Thirteen students.', 'Two rooms.', '<span class="l">Lounge</span> or <span class="b">library?</span>'];
+  let i = 0;
+  const done = () => { if (el.classList.contains('out')) return; el.classList.add('out'); removeEventListener('keydown', done); removeEventListener('wheel', done); removeEventListener('touchstart', done); setTimeout(() => el.remove(), 700); };
+  el.addEventListener('click', done); addEventListener('keydown', done);
+  addEventListener('wheel', done, { once: true, passive: true }); addEventListener('touchstart', done, { once: true, passive: true });
+  const show = () => {
+    line.classList.remove('in');
+    setTimeout(() => {
+      if (el.classList.contains('out')) return;
+      line.innerHTML = LINES[i]; line.classList.add('in');
+      const lit = Math.round((i + 1) / LINES.length * fr.length);
+      fr.forEach((f, k) => setTimeout(() => f.classList.toggle('lit', k < lit), k * 35));
+      i++; setTimeout(i < LINES.length ? show : done, 1000);
+    }, 220);
+  };
+  show();
+})();
+
+/* ---------- the orb: a glow around the normal pointer ----------
+   The browser's own cursor stays visible, so links and buttons still show
+   the pointing hand. A soft halo breathes around it and takes on the colour
+   of what it touches: red over the lounge, yellow over the library, white
+   elsewhere. It rings only over things that can be clicked. */
+(() => {
+  if (REDUCE || !matchMedia('(pointer:fine)').matches) return;
+  const orb = document.createElement('div');
+  orb.id = 'orb'; orb.setAttribute('aria-hidden', 'true');
+  orb.innerHTML = '<i class="halo"></i>';
+  document.body.appendChild(orb);
+  const HOT = 'a, button, summary';
+  const tone = t => t.closest('.c-b, .b, .s-a, [data-hs="c-b"]') ? 'library' : t.closest('.c-l, .l, [data-hs="c-l"]') ? 'lounge' : t.closest('.c-w, .c-s, .s-sa, .s-d, .s-sd, .cell') ? 'white' : 'lounge';
+  let x = -100, y = -100;
+  const sense = t => { if (!t || !t.closest) return; orb.classList.toggle('hot', !!t.closest(HOT)); orb.dataset.tone = tone(t); };
+  addEventListener('pointermove', e => {
+    x = e.clientX; y = e.clientY;
+    orb.style.transform = `translate3d(${x}px,${y}px,0)`;
+    orb.classList.add('on'); sense(e.target);
+  }, { passive: true });
+  addEventListener('pointerdown', () => orb.classList.add('down'));
+  addEventListener('pointerup', () => orb.classList.remove('down'));
+  addEventListener('scroll', () => sense(document.elementFromPoint(x, y)), { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => orb.classList.remove('on'));
+})();
+
+/* data downloads work without separate files */
+(() => {
+  const CSV = { 'survey_clean.csv': "id,year,major,lounge_days,library_days,lounge_alone,lounge_group,lounge_social,lounge_eat,lounge_rest,lounge_phone,lounge_main,library_alone,library_group,library_social,library_eat,library_rest,library_phone,library_main,focus_place,break_place,barriers,bg_noise_helps,careful_about_noise,need_near_silence,rules_inconvenient,others_working_motivates,free_to_use_library\n1,3,Product Design + Strategic Design Management,0,3,,,,,,,,a few visits,a few visits,most visits,a few visits,about half,most visits,Socialising,Other,Other,Tables too small,strongly disagree,disagree,agree,strongly disagree,neutral,strongly agree\n2,3,Product Design + Strategic Design Management,4,1,a few visits,about half,every visit,most visits,most visits,every visit,Socialising,never,a few visits,a few visits,a few visits,never,a few visits,Phone or entertainment,Studio,Lounge,Too quiet; Not enough outlets; Too far from studios,agree,agree,neutral,disagree,agree,disagree\n3,4,Product Design + Strategic Design Management,2,0,never,a few visits,a few visits,most visits,a few visits,most visits,Eating or drinking,never,never,never,never,never,never,Individual work,Lounge,Lounge,Can't eat or drink,disagree,neutral,agree,neutral,neutral,agree\n4,3,Product Design + Multimedia,4,0,a few visits,never,most visits,most visits,about half,a few visits,Resting,most visits,never,a few visits,never,never,a few visits,Individual work,Fab Lab,Lounge,Other,disagree,neutral,neutral,neutral,agree,disagree\n5,3,Product Design + Strategic Design Management,0,4,,,,,,,,a few visits,never,every visit,a few visits,never,every visit,Socialising,Library,Library,,disagree,disagree,agree,agree,strongly agree,agree\n6,1,Foundation,4,0,a few visits,never,every visit,most visits,a few visits,most visits,Phone or entertainment,about half,a few visits,never,never,never,never,Individual work,Fab Lab,Lounge,Can't eat or drink; Feels too formal,neutral,strongly agree,agree,agree,strongly agree,agree\n7,2,Product Design + Multimedia,4,1,about half,about half,every visit,about half,a few visits,most visits,Socialising,most visits,a few visits,never,never,never,never,Individual work,Studio,Lounge,Can't talk with groupmates; Feels too formal,disagree,agree,agree,agree,agree,disagree\n8,1,Foundation,5,0,a few visits,a few visits,every visit,a few visits,a few visits,most visits,Socialising,never,never,a few visits,never,never,never,Individual work,Other,Lounge,\"Feels too formal; Nothing, I prefer elsewhere\",neutral,strongly agree,disagree,neutral,agree,agree\n9,3,Strategic Design Management,0,4,,,,,,,,most visits,a few visits,about half,about half,most visits,every visit,Individual work,Library,Library,,disagree,agree,neutral,agree,neutral,agree\n10,1,Foundation,4,1,about half,a few visits,most visits,a few visits,a few visits,a few visits,Socialising,about half,a few visits,never,never,never,never,Individual work,Studio,Lounge,Too far from studios,neutral,neutral,neutral,disagree,neutral,agree\n11,2,Product Design + Strategic Design Management,5,0,a few visits,most visits,every visit,a few visits,never,a few visits,Socialising,a few visits,never,never,never,never,never,Individual work,Studio,Lounge,Can't talk with groupmates; Seats,neutral,agree,neutral,agree,agree,neutral\n12,3,Product Design + Multimedia,4,0,every visit,about half,every visit,every visit,most visits,every visit,Phone or entertainment,a few visits,a few visits,a few visits,never,never,never,Group work,Lounge,Lounge,Can't eat or drink; Feels too formal,strongly disagree,agree,neutral,agree,agree,neutral\n13,2,Strategic Design Management,3,0,a few visits,a few visits,most visits,never,a few visits,every visit,Phone or entertainment,never,never,never,never,never,never,Individual work,Lounge,Lounge,\"Feels too formal; Nothing, I prefer elsewhere\",neutral,agree,strongly agree,neutral,agree,neutral\n", 'observation_episodes.csv': "episode,space,main_activity\n1,Lounge,Socialising\n2,Lounge,Socialising\n3,Lounge,Socialising\n4,Lounge,Phone\n5,Lounge,Phone\n6,Lounge,Eating\n7,Lounge,Resting\n8,Lounge,Studying\n9,Library,Studying\n10,Library,Studying\n11,Library,Studying\n12,Library,Studying\n13,Library,Unclear\n14,Studio or mixed,Studying\n15,Studio or mixed,Unclear\n" };
+  $$('a[download]').forEach(a => { const n = a.getAttribute('href').split('/').pop(); if (CSV[n]) a.href = URL.createObjectURL(new Blob([CSV[n]], { type: 'text/csv' })); });
+})();
+
+</script>
+</body>
+</html>
